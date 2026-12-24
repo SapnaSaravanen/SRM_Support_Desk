@@ -1,13 +1,14 @@
-import Link from "next/link";
-import StatusBadge from "@/components/status-badge";
-import { tickets } from "@/lib/tickets";
+"use client";
 
-export default async function TicketPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = await params;
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import StatusBadge from "@/components/status-badge";
+import { useTickets } from "@/lib/ticket-store";
+
+export default function TicketPage() {
+  const params = useParams<{ id: string }>();
+  const tickets = useTickets();
+  const id = typeof params.id === "string" ? params.id : params.id?.[0];
   const ticket = tickets.find((item) => String(item.id) === id);
 
   if (!ticket) {
@@ -28,10 +29,7 @@ export default async function TicketPage({
 
   return (
     <main className="mx-auto w-full max-w-4xl px-6 py-12">
-      <Link
-        href="/"
-        className="text-sm text-blue-700 hover:underline"
-      >
+      <Link href="/" className="text-sm text-blue-700 hover:underline">
         Back to list
       </Link>
 
