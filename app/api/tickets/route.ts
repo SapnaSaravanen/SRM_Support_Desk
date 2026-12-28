@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createTicket, getTickets } from "./service";
+import { sendTicketRaisedEmail } from "@/lib/email";
 import type { TicketPriority } from "@/lib/types";
 
 export async function GET() {
@@ -60,6 +61,7 @@ export async function POST(request: Request) {
       description,
       priority: priority as TicketPriority,
     });
+    await sendTicketRaisedEmail(ticket);
     return NextResponse.json({ ticket }, { status: 201 });
   } catch (error) {
     console.error("POST /api/tickets failed:", error);

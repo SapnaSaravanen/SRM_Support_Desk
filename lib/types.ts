@@ -9,3 +9,10 @@ export type Ticket = {
   status: TicketStatus;
   priority: TicketPriority;
 };
+
+export type Reply = {
+  id: number;
+  ticket_id: number;
+  body: string;
+  created_at: string;
+};

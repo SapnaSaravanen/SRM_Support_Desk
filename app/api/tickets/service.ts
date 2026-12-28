@@ -1,5 +1,5 @@
 import { getSupabase } from "./supabase";
-import type { Ticket, TicketPriority } from "@/lib/types";
+import type { Reply, Ticket, TicketPriority } from "@/lib/types";
 
 const ticketColumns = "id, title, description, status, priority";
 
@@ -51,4 +51,26 @@ export async function createTicket(input: {
   }
 
   return data as Ticket;
+}
+
+export async function createReply(
+  ticketId: number,
+  body: string
+): Promise<Reply> {
+  const { data, error } = await getSupabase()
+    .from("replies")
+    .insert({
+      ticket_id: ticketId,
+      body,
+    })
+    .select("id, ticket_id, body, created_at")
+    .single();
+
+  if (error) {
+    throw new Error(
+      `Failed to create reply for ticket ${ticketId}: ${error.message}`
+    );
+  }
+
+  return data as Reply;
 }
