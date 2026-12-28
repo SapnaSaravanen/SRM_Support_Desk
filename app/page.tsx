@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import TicketList from "@/components/ticket-list";
+import { getTickets } from "@/app/api/tickets/service";
+import type { Ticket } from "@/lib/types";
 
 export default function Home() {
   return (
@@ -20,7 +23,35 @@ export default function Home() {
         </Link>
       </div>
 
-      <TicketList />
+      <Suspense
+        fallback={
+          <p className="mt-8 text-sm text-gray-600">Loading tickets...</p>
+        }
+      >
+        <TicketListSection />
+      </Suspense>
     </main>
   );
+}
+
+async function TicketListSection() {
+  let tickets: Ticket[] = [];
+  let loadError = "";
+
+  try {
+    tickets = await getTickets();
+  } catch (error) {
+    console.error("Failed to load tickets on home page:", error);
+    loadError = "Could not load tickets. Please try again.";
+  }
+
+  if (loadError) {
+    return (
+      <p className="mt-8 rounded-lg border border-gray-200 px-4 py-3 text-sm text-gray-700">
+        {loadError}
+      </p>
+    );
+  }
+
+  return <TicketList tickets={tickets} />;
 }

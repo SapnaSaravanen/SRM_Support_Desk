@@ -3,15 +3,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import StatusBadge from "@/components/status-badge";
-import { useTickets } from "@/lib/ticket-store";
-import type { TicketStatus } from "@/lib/tickets";
+import type { Ticket, TicketStatus } from "@/lib/types";
 
 type StatusFilter = "All" | TicketStatus;
 
 const statusOptions: StatusFilter[] = ["All", "Open", "In progress", "Closed"];
 
-export default function TicketList() {
-  const tickets = useTickets();
+export default function TicketList({ tickets }: { tickets: Ticket[] }) {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("All");
 

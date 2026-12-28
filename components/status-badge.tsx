@@ -1,4 +1,4 @@
-import type { TicketStatus } from "@/lib/tickets";
+import type { TicketStatus } from "@/lib/types";
 
 const styles: Record<TicketStatus, string> = {
   Open: "bg-blue-100 text-blue-800",

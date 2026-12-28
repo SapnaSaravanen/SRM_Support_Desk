@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { addTicket } from "@/lib/ticket-store";
-import type { TicketPriority } from "@/lib/tickets";
+import type { TicketPriority } from "@/lib/types";
 
 export default function NewTicketPage() {
   const router = useRouter();
@@ -12,15 +11,46 @@ export default function NewTicketPage() {
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<TicketPriority>("Low");
   const [titleError, setTitleError] = useState("");
+  const [submitError, setSubmitError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (title.trim() === "") {
       setTitleError("Please enter a title");
       return;
     }
-    addTicket({ title, description, priority });
-    router.push("/");
+
+    setTitleError("");
+    setSubmitError("");
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch("/api/tickets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, description, priority }),
+      });
+      const result = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        if (response.status === 400 && result?.error === "Please enter a title") {
+          setTitleError("Please enter a title");
+        } else {
+          setSubmitError(
+            result?.error ?? "Could not create ticket. Please try again."
+          );
+        }
+        setIsSubmitting(false);
+        return;
+      }
+
+      router.push("/");
+      router.refresh();
+    } catch {
+      setSubmitError("Could not create ticket. Please try again.");
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -99,10 +129,15 @@ export default function NewTicketPage() {
 
         <button
           type="submit"
-          className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
+          disabled={isSubmitting}
+          className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-60"
         >
           Submit
         </button>
+
+        {submitError && (
+          <p className="text-sm text-red-600">{submitError}</p>
+        )}
       </form>
     </main>
   );
