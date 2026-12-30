@@ -26,7 +26,7 @@ function safeErrorMessage(error: unknown) {
   return message;
 }
 
-async function sendEmail(subject: string, text: string) {
+async function sendEmail(subject: string, text: string): Promise<boolean> {
   try {
     const { user, password, notifyEmail } = getEmailConfig();
     const transporter = nodemailer.createTransport({
@@ -43,8 +43,10 @@ async function sendEmail(subject: string, text: string) {
       subject,
       text,
     });
+    return true;
   } catch (error) {
     console.error(`Email failed for "${subject}": ${safeErrorMessage(error)}`);
+    return false;
   }
 }
 
@@ -61,6 +63,6 @@ export async function sendTicketRaisedEmail(ticket: Ticket) {
 export async function sendTicketAnsweredEmail(
   ticketId: number,
   reply: string
-) {
-  await sendEmail(`Ticket ${ticketId} answered`, reply);
+): Promise<boolean> {
+  return sendEmail(`Ticket ${ticketId} answered`, reply);
 }

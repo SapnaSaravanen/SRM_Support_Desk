@@ -1,8 +1,12 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import StatusBadge from "@/components/status-badge";
-import { getTicket } from "@/app/api/tickets/service";
-import type { Ticket } from "@/lib/types";
+import TicketWorkspace from "@/components/ticket-workspace";
+import {
+  getReplies,
+  getTicket,
+  getUsers,
+} from "@/app/api/tickets/service";
+import type { Reply, Ticket, User } from "@/lib/types";
 
 export default function TicketPage({
   params,
@@ -30,11 +34,19 @@ async function TicketDetails({
   const { id } = await params;
   const ticketId = Number(id);
   let ticket: Ticket | null = null;
+  let users: User[] = [];
+  let replies: Reply[] = [];
   let loadError = "";
 
   if (Number.isInteger(ticketId) && ticketId > 0 && String(ticketId) === id) {
     try {
       ticket = await getTicket(ticketId);
+      if (ticket) {
+        [users, replies] = await Promise.all([
+          getUsers(),
+          getReplies(ticketId),
+        ]);
+      }
     } catch (error) {
       console.error(`Failed to load ticket ${id}:`, error);
       loadError = "Could not load ticket. Please try again.";
@@ -81,14 +93,9 @@ async function TicketDetails({
         {ticket.title}
       </h1>
 
-      <div className="mt-4 flex items-center gap-4 text-sm text-gray-700">
-        <StatusBadge status={ticket.status} />
-        <span>
-          Priority: <strong>{ticket.priority}</strong>
-        </span>
-      </div>
-
       <p className="mt-6 text-gray-700">{ticket.description}</p>
+
+      <TicketWorkspace ticket={ticket} users={users} replies={replies} />
     </main>
   );
 }
