@@ -43,8 +43,24 @@ export async function POST(
     }
 
     const reply = await createReply(ticketId, replyBody);
-    await sendTicketAnsweredEmail(ticket.id, reply.body);
-    return NextResponse.json({ reply }, { status: 201 });
+
+    let emailSent = false;
+    try {
+      emailSent = await sendTicketAnsweredEmail(ticket.id, reply.body);
+    } catch (error) {
+      console.error(`Email failed for ticket ${ticket.id} reply:`, error);
+    }
+
+    return NextResponse.json(
+      {
+        reply,
+        emailSent,
+        warning: emailSent
+          ? undefined
+          : "Reply saved, but the email could not be sent.",
+      },
+      { status: 201 }
+    );
   } catch (error) {
     console.error(`POST /api/tickets/${id}/replies failed:`, error);
     return NextResponse.json(

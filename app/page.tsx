@@ -15,12 +15,20 @@ export default function Home() {
             fix them.
           </p>
         </div>
-        <Link
-          href="/tickets/new"
-          className="shrink-0 rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
-        >
-          New Ticket
-        </Link>
+        <div className="flex shrink-0 items-center gap-4">
+          <Link
+            href="/settings"
+            className="text-sm font-medium text-blue-700 hover:underline"
+          >
+            AI Settings
+          </Link>
+          <Link
+            href="/tickets/new"
+            className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
+          >
+            New Ticket
+          </Link>
+        </div>
       </div>
 
       <Suspense
